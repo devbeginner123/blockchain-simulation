@@ -172,7 +172,17 @@ const isVendor = (tx: Transaction) => {
 }
 
 const canDownloadTokens = (tx: Transaction) => {
-  return isVendor(tx) && (tx.status === 'in_progress' || tx.status === 'completed');
+  if (!isVendor(tx)) return false
+  // Normalize/allow multiple possible status enums from backend
+  const allowedStatuses = new Set([
+    'processing',
+    'in_progress',
+    'shipped',
+    'validating',
+    'completed',
+  ])
+  // If status is unknown, default to hide (conservative)
+  return allowedStatuses.has(tx.status)
 }
 
 const openQrModal = async (tx: Transaction) => {
