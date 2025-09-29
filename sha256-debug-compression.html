@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA-256 Visualizer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            display: block;
+            margin: 0 auto;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            height: 500px;
+            overflow-y: auto;
+            display: none;
+        }
+        .final-hash {
+            font-weight: bold;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e9f7ef;
+            border-radius: 4px;
+            display: none;
+        }
+        .no-input-message {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SHA-256 Visualizer</h1>
+        <div class="input-group">
+            <label for="input-text">Masukkan Teks Input:</label>
+            <input type="text" id="input-text" placeholder="Contoh: abc" value="">
+        </div>
+        <button id="run-button">Jalankan SHA-256</button>
+        <div class="final-hash" id="final-hash"></div>
+        <div class="result" id="result"></div>
+        <div class="no-input-message" id="no-input-message">
+            Silakan masukkan teks dan klik tombol "Jalankan SHA-256" untuk melihat hasil.
+        </div>
+    </div>
+
+    <script>
+        // SHA-256 implementation with detailed steps
+        var sha256Detailed = function(ascii) {
+            // Clear previous output
+            let output = "";
+            function log(message) {
+                output += message + "\n";
+            }
+            
+            // Convert string to binary representation
+            function stringToBinary(str) {
+                let result = {};
+                for (let i = 0; i < str.length; i++) {
+                    const char = str[i];
+                    const binary = char.charCodeAt(0).toString(2).padStart(8, '0');
+                    result[char] = binary;
+                }
+                return result;
+            }
+
+            // Right rotate a 32-bit value
+            function rightRotate(value, amount) {
+                return (value >>> amount) | (value << (32 - amount));
+            }
+
+            // Convert a number to 32-bit binary string
+            function toBinaryString(num) {
+                return (num >>> 0).toString(2).padStart(32, '0');
+            }
+
+            // Constants and setup
+            const mathPow = Math.pow;
+            const maxWord = mathPow(2, 32);
+            const lengthProperty = 'length';
+            let i, j;
+            let result = '';
+            
+            // Display step 1: Encode input to binary using UTF-8
+            log("1. Encode the input to binary using UTF-8:");
+            const binaryChars = stringToBinary(ascii);
+            for (const char in binaryChars) {
+                log(`   ${char} = ${binaryChars[char]}`);
+            }
+            
+            // Message padding calculations
+            log("\n2. Melakukan proses message padding:");
+            
+            // Original bit length
+            const asciiBitLength = ascii[lengthProperty] * 8;
+            log(`   Original message length: ${asciiBitLength} bits (${ascii.length} bytes)`);
+            
+            // a. append a single '1'
+            log("   a. Append a single '1' to the message");
+            
+            // b. Prepend binary to message block
+            log("   b. Prepend binary to the message block");
+            
+            // Calculate padding zeros needed
+            let paddingZeros = 448 - (asciiBitLength + 1) % 512;
+            if (paddingZeros < 0) paddingZeros += 512;
+            
+            log(`   c. Append the original message length (${asciiBitLength.toString(2)} in binary, ${asciiBitLength} in decimal) as a 64-bit big-endian integer`);
+            log(`   d. Add ${paddingZeros} zeros between the encoded message and the length integer`);
+            log(`      Message length: ${asciiBitLength} bits + 1 bit + ${paddingZeros} zeros + 64 bits = ${asciiBitLength + 1 + paddingZeros + 64} bits (${(asciiBitLength + 1 + paddingZeros + 64)/512} chunks of 512 bits)`);
+            
+            // Initialize hash values (first 32 bits of the fractional parts of the square roots of the first 8 primes 2..19)
+            let hash = sha256Detailed.h = sha256Detailed.h || [
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+            ];
+            
+            // Initialize array of round constants (first 32 bits of the fractional parts of the cube roots of the first 64 primes 2..311)
+            let k = sha256Detailed.k = sha256Detailed.k || [
+                0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+                0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+                0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+                0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+                0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+                0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+                0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+                0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+            ];
+            
+            // Pre-processing: adding the padding bits
+            let paddedAscii = ascii + '\x80'; // Append single '1' bit
+            // Pad with zeros until message length (in bits) ≡ 448 (mod 512)
+            while (paddedAscii.length % 64 - 56) paddedAscii += '\x00';
+            
+            // Break message into 32-bit words
+            let words = [];
+            for (i = 0; i < paddedAscii.length; i++) {
+                j = paddedAscii.charCodeAt(i);
+                if (j >> 8) return; // Not a valid ASCII character
+                words[i >> 2] |= j << ((3 - i) % 4) * 8;
+            }
+            
+            // Add the length of the original message as a 64-bit integer
+            words[words.length] = ((asciiBitLength / maxWord) | 0);
+            words[words.length] = (asciiBitLength);
+            
+            // Message scheduling
+            log("\n3. Message scheduling:");
+            const numChunks = words.length / 16;
+            log(`   a. Break the message block into 512-bit chunks. In our case ${numChunks} chunk(s).`);
+            log("   b. Create a 64-entry message schedule array w[0..63] of 32-bit words.");
+            
+            // Process the message in successive 512-bit chunks
+            for (let chunkIndex = 0; chunkIndex < words.length; chunkIndex += 16) {
+                log(`\n   Processing chunk ${chunkIndex/16 + 1} of ${numChunks}`);
+                log("   c. Copy chunk into first 16 words w[0..15] of the message schedule array:");
+                
+                // Create a 64-entry message schedule array w[0..63] of 32-bit words
+                let w = words.slice(chunkIndex, chunkIndex + 16);
+                
+                // Ensure w has 16 entries (handling possible undefined entries)
+                while (w.length < 16) {
+                    w.push(0);
+                }
+                
+                // Display the first 16 words
+                for (i = 0; i < 16; i++) {
+                    log(`   w${i.toString().padStart(2, ' ')}  ${toBinaryString(w[i] || 0)}`);
+                }
+                
+                // Extend the first 16 words into the remaining 48 words
+                log("\n   For t=16,17,...,63:");
+                for (i = 16; i < 64; i++) {
+                    // Compute message schedule values
+                    const w15 = w[i - 15] || 0, w2 = w[i - 2] || 0;
+                    
+                    log(`\n   σ0 =>`);
+                    log(`   w${(i-15).toString().padStart(2, ' ')} = ${toBinaryString(w15)}`);
+                    
+                    const s0_1 = rightRotate(w15, 7);
+                    const s0_2 = rightRotate(w15, 18);
+                    const s0_3 = w15 >>> 3;
+                    
+                    log(`   rightrotate 7 = ${toBinaryString(s0_1)}`);
+                    log(`   rightrotate 18 = ${toBinaryString(s0_2)} XOR`);
+                    log(`   rightshift 3 = ${toBinaryString(s0_3)} XOR`);
+                    log("   ---------------------------------------------------");
+                    
+                    const s0 = (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3));
+                    log(`\n   σ0 = ${toBinaryString(s0)}`);
+                    
+                    log(`\n   σ1 =>`);
+                    log(`   w${(i-2).toString().padStart(2, ' ')} = ${toBinaryString(w2)}`);
+                    
+                    const s1_1 = rightRotate(w2, 17);
+                    const s1_2 = rightRotate(w2, 19);
+                    const s1_3 = w2 >>> 10;
+                    
+                    log(`   rightrotate 17 = ${toBinaryString(s1_1)}`);
+                    log(`   rightrotate 19 = ${toBinaryString(s1_2)} XOR`);
+                    log(`   rightshift 10 = ${toBinaryString(s1_3)} XOR`);
+                    log("   ----------------------------------------------------");
+                    
+                    const s1 = (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10));
+                    log(`\n   σ1 = ${toBinaryString(s1)}`);
+                    
+                    // Calculate new word value
+                    w[i] = ((w[i - 16] || 0) + s0 + (w[i - 7] || 0) + s1) | 0;
+                    
+                    log(`\n   w${i.toString().padStart(2, ' ')} = w${(i-16).toString().padStart(2, ' ')} + σ0 + w${(i-7).toString().padStart(2, ' ')} + σ1`);
+                    log(`   = w${(i-16).toString().padStart(2, ' ')} ${toBinaryString(w[i-16] || 0)}`);
+                    log(`   σ0  ${toBinaryString(s0)} +`);
+                    log(`   w${(i-7).toString().padStart(2, ' ')}  ${toBinaryString(w[i-7] || 0)} +`);
+                    log(`   σ1  ${toBinaryString(s1)} +`);
+                    log("   ---------------------------------------------");
+                    log(`   w${i.toString().padStart(2, ' ')} = ${toBinaryString(w[i])}`);
+                }
+                
+                // Message compression
+                log("\n4. Message compression:");
+                log("   a. Initialize hash values h0 to h7:");
+                for (i = 0; i < 8; i++) {
+                    log(`   h${i} = ${toBinaryString(hash[i])}`);
+                }
+                
+                log("\n   b. Initialize array of K constants (first 32 bits of the fractional parts of the cube roots of the first 64 primes)");
+                
+                // Initialize working variables to current hash value
+                log("\n   c. Initialize working variables to current hash value:");
+                let a = hash[0], b = hash[1], c = hash[2], d = hash[3],
+                    e = hash[4], f = hash[5], g = hash[6], h = hash[7];
+                
+                log(`   a0 = h0 = ${toBinaryString(a)}`);
+                log(`   b0 = h1 = ${toBinaryString(b)}`);
+                log(`   c0 = h2 = ${toBinaryString(c)}`);
+                log(`   d0 = h3 = ${toBinaryString(d)}`);
+                log(`   e0 = h4 = ${toBinaryString(e)}`);
+                log(`   f0 = h5 = ${toBinaryString(f)}`);
+                log(`   g0 = h6 = ${toBinaryString(g)}`);
+                log(`   h0 = h7 = ${toBinaryString(h)}`);
+                
+                // Compression function main loop
+                log("\n   d. Update working variables for 64 rounds:");
+                
+                // Save the original hash values
+                const oldHash = [a, b, c, d, e, f, g, h];
+                
+                for (i = 0; i < 64; i++) {
+                    log(`\n   Round ${i+1} (w${i}):`);
+                    
+                    // Calculate S1
+                    log(`   S1 =>`);
+                    log(`   e${i}                    ${toBinaryString(e)}`);
+                    log("   ------------------------------------------------------");
+                    
+                    const S1_1 = rightRotate(e, 6);
+                    const S1_2 = rightRotate(e, 11);
+                    const S1_3 = rightRotate(e, 25);
+                    
+                    log(`   rightrotate 6   ${toBinaryString(S1_1)}`);
+                    log(`   rightrotate 11  ${toBinaryString(S1_2)} XOR`);
+                    log(`   rightrotate 25  ${toBinaryString(S1_3)} XOR`);
+                    log("   ----------------------------------------------------");
+                    
+                    const S1 = (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25));
+                    log(`\n   S1                    ${toBinaryString(S1)}`);
+                    
+                    // Calculate Choice
+                    log(`\n   Choice =>`);
+                    log(`   e${i} ${toBinaryString(e)}`);
+                    log(`   f${i}  ${toBinaryString(f)}`);
+                    log(`   g${i}  ${toBinaryString(g)}`);
+                    
+                    const ch = ((e & f) ^ ((~e) & g));
+                    log(`   Choice = ${toBinaryString(ch)}`);
+                    
+                    // Calculate Temp1
+                    log(`\n   temp1 =>`);
+                    log(`   h${i}         ${toBinaryString(h)}`);
+                    log(`   S1         ${toBinaryString(S1)} +`);
+                    log(`   Choice  ${toBinaryString(ch)} +`);
+                    log(`   k${i}         ${toBinaryString(k[i])} +`);
+                    log(`   w${i}        ${toBinaryString(w[i])} +`);
+                    log("   --------------------------------------------");
+                    
+                    const temp1 = (h + S1 + ch + k[i] + w[i]) | 0;
+                    log(`\n   temp1   ${toBinaryString(temp1)}`);
+                    
+                    // Calculate S0
+                    log(`\n   S0 =>`);
+                    log(`   a${i}                    ${toBinaryString(a)}`);
+                    
+                    const S0_1 = rightRotate(a, 2);
+                    const S0_2 = rightRotate(a, 13);
+                    const S0_3 = rightRotate(a, 22);
+                    
+                    log(`   right rotate 2   ${toBinaryString(S0_1)}`);
+                    log(`   right rotate 13 ${toBinaryString(S0_2)} XOR`);
+                    log(`   right rotate 22 ${toBinaryString(S0_3)} XOR`);
+                    log("   ----------------------------------------------------");
+                    
+                    const S0 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22));
+                    log(`\n   S0                     ${toBinaryString(S0)}`);
+                    
+                    // Calculate Majority
+                    log(`\n   Majority =>`);
+                    log(`   a${i}           ${toBinaryString(a)}`);
+                    log(`   b${i}          ${toBinaryString(b)}`);
+                    log(`   c${i}           ${toBinaryString(c)}`);
+                    log("   ---------------------------------------------");
+                    
+                    const maj = ((a & b) ^ (a & c) ^ (b & c));
+                    log(`\n   Majority ${toBinaryString(maj)}`);
+                    
+                    // Calculate Temp2
+                    log(`\n   Temp2 =>`);
+                    log(`   S0           ${toBinaryString(S0)}`);
+                    log(`   Majority  ${toBinaryString(maj)} +`);
+                    log("   --------------------------------------------");
+                    
+                    const temp2 = (S0 + maj) | 0;
+                    log(`\n   temp2     ${toBinaryString(temp2)}`);
+                    
+                    // Update working variables
+                    log("\n   Update working variables:");
+                    
+                    h = g;
+                    log(`   h${i+1} = g${i} = ${toBinaryString(h)}`);
+                    
+                    g = f;
+                    log(`   g${i+1} = f${i} = ${toBinaryString(g)}`);
+                    
+                    f = e;
+                    log(`   f${i+1} = e${i} = ${toBinaryString(f)}`);
+                    
+                    e = (d + temp1) | 0;
+                    log(`   e${i+1} = d${i} + temp1 = ${toBinaryString(d)} + ${toBinaryString(temp1)} = ${toBinaryString(e)}`);
+                    
+                    d = c;
+                    log(`   d${i+1} = c${i} = ${toBinaryString(d)}`);
+                    
+                    c = b;
+                    log(`   c${i+1} = b${i} = ${toBinaryString(c)}`);
+                    
+                    b = a;
+                    log(`   b${i+1} = a${i} = ${toBinaryString(b)}`);
+                    
+                    a = (temp1 + temp2) | 0;
+                    log(`   a${i+1} = temp1 + temp2 = ${toBinaryString(temp1)} + ${toBinaryString(temp2)} = ${toBinaryString(a)}`);
+                }
+                
+                // Add the compressed chunk to the current hash value
+                log("\n   Add compressed chunk to current hash value:");
+                
+                hash[0] = (hash[0] + a) | 0;
+                hash[1] = (hash[1] + b) | 0;
+                hash[2] = (hash[2] + c) | 0;
+                hash[3] = (hash[3] + d) | 0;
+                hash[4] = (hash[4] + e) | 0;
+                hash[5] = (hash[5] + f) | 0;
+                hash[6] = (hash[6] + g) | 0;
+                hash[7] = (hash[7] + h) | 0;
+                
+                for (i = 0; i < 8; i++) {
+                    log(`   h${i} = h${i} + ${String.fromCharCode(97 + i)}${64} = ${toBinaryString(hash[i])}`);
+                }
+            }
+            
+            // Produce the final hash value (big-endian)
+            log("\n5. Final hash value:");
+            
+            for (i = 0; i < 8; i++) {
+                for (j = 3; j + 1; j--) {
+                    const b = (hash[i] >> (j * 8)) & 255;
+                    result += ((b < 16) ? 0 : '') + b.toString(16);
+                }
+            }
+            
+            log(`   ${result}`);
+            
+            return {
+                output: output,
+                hash: result
+            };
+        };
+
+        // Event listener for the run button
+        document.getElementById('run-button').addEventListener('click', function() {
+            const inputText = document.getElementById('input-text').value;
+            const resultElement = document.getElementById('result');
+            const finalHashElement = document.getElementById('final-hash');
+            const noInputMessage = document.getElementById('no-input-message');
+            
+            if (inputText.trim() === '') {
+                // If input is empty, hide results and show message
+                resultElement.style.display = 'none';
+                finalHashElement.style.display = 'none';
+                noInputMessage.style.display = 'block';
+            } else {
+                // Run the SHA-256 algorithm with detailed steps
+                const result = sha256Detailed(inputText);
+                
+                // Update the result area
+                resultElement.textContent = result.output;
+                finalHashElement.textContent = `Final SHA-256 Hash: ${result.hash}`;
+                
+                // Show results and hide message
+                resultElement.style.display = 'block';
+                finalHashElement.style.display = 'block';
+                noInputMessage.style.display = 'none';
+                
+                // Scroll to result
+                resultElement.scrollTop = 0;
+            }
+        });
+
+        // Don't run automatically on page load
+        // Instead, ensure the no input message is visible
+        document.getElementById('no-input-message').style.display = 'block';
+    </script>
+</body>
+</html>

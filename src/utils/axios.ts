@@ -2,7 +2,7 @@ import axios from 'axios'
 
 // Base Axios instance
 const instance = axios.create({
-  baseURL: 'https://blockchain-simulation-api-production.up.railway.app/api', // Railway deployment URL
+  baseURL: 'https://blockchain-simulation-api-production.up.railway.app/api', 
   headers: {
     'Content-Type': 'application/json',
   },
