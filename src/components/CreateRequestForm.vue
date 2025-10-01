@@ -140,20 +140,23 @@
     }
   })
   
-  function onBudgetInput(e: Event, index: number) {
-    let raw = (e.target as HTMLInputElement).value.replace(/\D/g, '')
-    let num = Number(raw)
-    form.items[index].budget = num
-  }
+function onBudgetInput(e: Event, index: number) {
+  let raw = (e.target as HTMLInputElement).value.replace(/\D/g, '')
+  let num = Number(raw)
+  // Prevent negative numbers
+  if (num < 0) num = 0
+  form.items[index].budget = num
+}
   
-  function onQuantityInput(index: number) {
-    let val = form.items[index].quantity
-    if (typeof val !== 'number') {
-      val = Number(String(val || '').replace(/\D/g, ''))
-      form.items[index].quantity = val
-    }
-    if (form.items[index].quantity < 1) form.items[index].quantity = 1
+function onQuantityInput(index: number) {
+  let val = form.items[index].quantity
+  if (typeof val !== 'number') {
+    val = Number(String(val || '').replace(/\D/g, ''))
+    form.items[index].quantity = val
   }
+  // Prevent negative numbers and ensure minimum of 1
+  if (form.items[index].quantity < 1) form.items[index].quantity = 1
+}
   
   onMounted(() => {
     calculateProgress()

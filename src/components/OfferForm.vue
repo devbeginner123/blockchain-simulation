@@ -120,11 +120,13 @@
     }
   }
   
-  function onPriceInput(e: Event, index: number) {
-    let raw = (e.target as HTMLInputElement).value.replace(/\D/g, '');
-    let num = Number(raw);
-    offers.value[index].price = num;
-  }
+function onPriceInput(e: Event, index: number) {
+  let raw = (e.target as HTMLInputElement).value.replace(/\D/g, '');
+  let num = Number(raw);
+  // Prevent negative numbers
+  if (num < 0) num = 0;
+  offers.value[index].price = num;
+}
   </script>
   
   <style scoped>

@@ -64,7 +64,7 @@
                 <div class="space-y-2 text-xs">
                   <div>
                     <label class="font-semibold text-gray-700">Index:</label>
-                    <input v-model.number="block.index" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" class="w-full p-1 border rounded text-xs" />
+                    <input v-model.number="block.index" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" min="0" class="w-full p-1 border rounded text-xs" />
                   </div>
                   <div>
                     <label class="font-semibold text-gray-700">Timestamp:</label>
@@ -109,11 +109,11 @@
                           </div>
                           <div>
                             <label class="text-xs text-gray-600">Quantity:</label>
-                            <input v-model.number="item.quantity" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" class="w-full p-1 border rounded text-xs" placeholder="Jumlah" />
+                            <input v-model.number="item.quantity" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" min="1" class="w-full p-1 border rounded text-xs" placeholder="Jumlah" />
                           </div>
                           <div>
                             <label class="text-xs text-gray-600">Price:</label>
-                            <input v-model.number="item.price" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" class="w-full p-1 border rounded text-xs" placeholder="Harga per item" />
+                            <input v-model.number="item.price" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" min="0" class="w-full p-1 border rounded text-xs" placeholder="Harga per item" />
                           </div>
                         </div>
                       </div>
@@ -121,7 +121,7 @@
                     </div>
                     <div class="mb-2">
                       <label class="font-semibold text-gray-700">Total Amount:</label>
-                      <input v-model.number="block.data.total" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" class="w-full p-1 border rounded text-xs" />
+                      <input v-model.number="block.data.total" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" min="0" class="w-full p-1 border rounded text-xs" />
                     </div>
                   </div>
                   <div>
@@ -130,7 +130,7 @@
                   </div>
                   <div>
                     <label class="font-semibold text-gray-700">Nonce:</label>
-                    <input v-model.number="block.nonce" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" class="w-full p-1 border rounded text-xs" />
+                    <input v-model.number="block.nonce" @input="onBlockFieldChange(peerIndex, blockIndex)" type="number" min="0" class="w-full p-1 border rounded text-xs" />
                   </div>
                   <div>
                     <label class="font-semibold text-gray-700">Hash:</label>

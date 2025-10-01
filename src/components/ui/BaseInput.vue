@@ -87,7 +87,18 @@ const inputClasses = computed(() => {
 
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement
-  emit('update:modelValue', target.value)
+  let value = target.value
+
+  // Prevent negative numbers for number inputs
+  if (props.type === 'number' && value !== '') {
+    const numValue = parseFloat(value)
+    if (numValue < 0) {
+      value = '0'
+      target.value = value
+    }
+  }
+
+  emit('update:modelValue', value)
 }
 
 const handleBlur = (event: FocusEvent) => {

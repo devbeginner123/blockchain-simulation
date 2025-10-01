@@ -102,6 +102,7 @@
                   <input
                     v-model.number="filters.minBudget"
                     type="number"
+                    min="0"
                     placeholder="Min amount..."
                     class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     @input="applyFilters"
@@ -114,6 +115,7 @@
                   <input
                     v-model.number="filters.maxBudget"
                     type="number"
+                    min="0"
                     placeholder="Max amount..."
                     class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     @input="applyFilters"
