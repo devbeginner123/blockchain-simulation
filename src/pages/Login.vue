@@ -86,8 +86,8 @@
       <div class="mt-8 bg-blue-50 border border-blue-200 rounded-md p-4">
         <h3 class="text-sm font-medium text-blue-800 mb-2">Demo Credentials</h3>
         <div class="text-sm text-blue-700 space-y-1">
-          <p><strong>Email:</strong> demo@example.com</p>
-          <p><strong>Password:</strong> demo123</p>
+          <p><strong>Email:</strong> tes@tes.com</p>
+          <p><strong>Password:</strong> tes123456</p>
         </div>
       </div>
     </div>
